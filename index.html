@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Bugün ne çeksem</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#ffdc2e"><meta name="apple-mobile-web-app-title" content="Ne çeksem"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15130a);--ink:light-dark(#17150c,#fdf8e1);--sun:light-dark(#ffdc2e,#4a3d00);--soft:light-dark(#fff5c2,#262110);--hot:light-dark(#d3134f,#ff7ba0);--mut:light-dark(#5e5940,#c4bc98)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif}
+header,nav{background:var(--sun);display:flex;align-items:center;gap:18px;padding:10px 24px}
+h1{font-size:24px;font-weight:900;margin:0;flex:1}h2{font-size:18px;font-weight:900;margin:0 0 8px}p{margin:0 0 8px}
+label{display:flex;gap:8px;align-items:center;min-height:44px}input{width:20px;height:20px;accent-color:var(--hot)}
+button,.btn{font:500 16px Rubik,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}small{font-size:14px;color:var(--mut)}
+main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;padding:18px 24px;max-width:1360px;width:100%;margin:0 auto}
+#vid{height:100%;aspect-ratio:9/16;max-width:42vw;border-radius:20px;overflow:hidden;background:#111}#vid iframe{width:100%;height:100%;border:0;display:block}
+#det{overflow-y:auto;padding:2px 10px 2px 2px}
+#ust{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}#ust b{font-size:26px;font-weight:900}.yeni{background:var(--hot);color:var(--bg);border-radius:8px;padding:2px 10px;font-weight:700}
+#yazi{font-size:19px;font-weight:700;border-left:6px solid var(--sun);padding-left:12px}
+.iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:16px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.pov{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);padding:12px 14px;margin-bottom:8px}.pov[aria-pressed=true]{background:var(--sun);font-weight:700}
+#kart{background:var(--soft);border-radius:16px;padding:16px}ol{padding-left:22px;margin:0}li{margin:5px 0}
+#ses{border:2px solid var(--ink);border-radius:16px;padding:12px 16px;margin-top:16px}
+nav{justify-content:center}nav button{min-width:180px;justify-content:center}#gec{min-width:320px;font-size:19px;font-weight:700}#say{min-width:80px;text-align:center}
+#bos{padding:40px 24px;font-size:18px}
+@media(max-width:800px){body{height:auto;display:block}main{grid-template-columns:minmax(0,1fr)}main{padding:12px;gap:14px}#vid{height:66vh;height:66svh;max-width:100%;justify-self:center}#det{overflow:visible;padding:0}.iki{grid-template-columns:minmax(0,1fr)}nav{position:sticky;bottom:0;z-index:2;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px}nav button{min-width:0;flex:1;padding:0 8px}#gec{min-width:0;flex:2}#say{min-width:58px}header{flex-wrap:wrap;gap:0 16px;padding:8px 12px}h1{flex-basis:100%;font-size:22px}#gun{display:none}}
+</style></head><body>
+<header><h1>Bugün ne çeksem?</h1><small id="gun"></small><label><input type="checkbox" id="fyeni">Bugün eklenenler</label><label><input type="checkbox" id="fkay">Kaydettiklerim</label></header>
+<main><div id="vid"></div><section id="det"></section></main><p id="bos" hidden></p>
+<nav aria-label="Videolar arasında geç"><button id="geri" class="alt">Geri</button><b id="say"></b><button id="gec">Geç</button></nav>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const al=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},koy=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const N=n=>n>=1e6?(n/1e6).toLocaleString('tr',{maximumFractionDigits:1})+' milyon':Math.floor(n/1e3)+' bin';
+const T=d=>d.toLocaleDateString('tr',{day:'numeric',month:'long',year:'numeric'});
+const paylasim=id=>new Date(Number(BigInt(id)>>32n)*1000); // TikTok kimliğinin başında paylaşım zamanı var
+const once=d=>{const g=Math.floor((Date.now()-d)/864e5);return g<1?'bugün paylaşıldı':g<31?g+' gün önce paylaşıldı':T(d)+' tarihinde paylaşıldı'};
+const TT='https://www.tiktok.com',link=u=>/^https:\/\/www\.tiktok\.com\//.test(u||'')?u:'';
+let veri;
+const dur=m=>{document.querySelector('main').hidden=document.querySelector('nav').hidden=!!m;$('bos').hidden=!m;$('bos').textContent=m||''};
+try{const r=await fetch('videolar.json',{cache:'no-store'});if(!r.ok)throw 0;veri=await r.json()}catch{dur('Video listesi açılamadı. Uygulamayı "Uygulamayi Ac" dosyasına çift tıklayarak aç.');return}
+const hepsi=veri.videolar.filter(v=>v.begeni>=5e4&&/^\d{15,22}$/.test(v.id));
+$('gun').textContent='Son güncelleme: '+T(new Date(veri.guncelleme+'T12:00'));
+let kay=al('kay2',[]),i=0,pv=0,son=null,oynat=false,hazir=false;
+const lis=()=>hepsi.filter(v=>(!$('fyeni').checked||v.eklendi===veri.guncelleme)&&($('fkay').checked?kay.includes(v.id):Date.now()-paylasim(v.id)<=7*864e5));
+const yol=(type,value)=>{const f=$('vid').querySelector('iframe');if(f)f.contentWindow.postMessage({type,value,'x-tiktok-player':true},TT)};
+const cal=()=>{yol('unMute');yol('play')};
+addEventListener('message',e=>{const f=$('vid').querySelector('iframe');if(e.origin!==TT||!f||e.source!==f.contentWindow)return;if(e.data&&e.data.type==='onPlayerReady'){hazir=true;if(oynat)cal()}});
+function ciz(){
+ const l=lis();if(!l.length){$('vid').innerHTML='';son=null;return dur($('fkay').checked?'Burada kayıtlı video yok. Beğendiğin videoda "Kaydet"e bas.':'Son 7 günden video kalmadı. Sabah güncellemesi çalışınca yenileri gelecek.')}
+ dur();i=(i+l.length)%l.length;const v=l[i],p=v.povlar[pv];$('say').textContent=(i+1)+' / '+l.length;
+ if(son!==v.id){son=v.id;hazir=false;$('vid').innerHTML=`<iframe src="${TT}/player/v1/${v.id}?autoplay=${oynat?1:0}&loop=1&rel=0&music_info=1" title="${E(v.hesap)} videosu" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>`}
+ $('det').innerHTML=`<div id="ust"><b>${N(v.begeni)} beğeni</b>${v.eklendi===veri.guncelleme?'<span class="yeni">Yeni</span>':''}<span>@${E(v.hesap)}, ${once(paylasim(v.id))}</span></div>
+ <small>Videonun üstündeki yazı</small><p id="yazi">${E(v.yazi)}</p><p>${E(v.neden)}</p>
+ <div class="iki"><div><h2>Bu video için yazabileceğin POV’lar</h2>${v.povlar.map((x,n)=>`<button class="pov" data-y="${n}" aria-pressed="${n===pv}">${E(x.yazi)}</button>`).join('')}</div>
+ <div id="kart"><h2>Nasıl çekersin</h2><p>${E(p.sahne)}</p><ol>${v.cekim.map(x=>`<li>${E(x)}</li>`).join('')}</ol></div></div>
+ <div id="ses"><h2>Sesi</h2><p>${v.ses?E(v.ses):'Orijinal ses. Kime ait olduğu videonun altında yazıyor.'}</p><div class="act"><button id="cal">Sesi baştan çal</button><button id="sus" class="alt">Durdur</button>${link(v.sesLink)?`<a class="btn alt" target="_blank" rel="noopener" href="${E(link(v.sesLink))}">Bu sesi TikTok’ta aç</a>`:''}</div></div>
+ <div class="act"><button id="kop">Fikri kopyala</button><button id="kaydet" class="alt">${kay.includes(v.id)?'Kayıttan çıkar':'Kaydet'}</button><a class="btn alt" target="_blank" rel="noopener" href="${TT}/@${encodeURIComponent(v.hesap)}/video/${v.id}">Videoyu TikTok’ta aç</a></div>
+ <small>Beğeniye ${T(new Date(v.bakildi+'T12:00'))} tarihinde bakıldı.</small>`}
+const git=d=>{i+=d;pv=0;oynat=true;ciz();$('det').scrollTop=0;scrollTo(0,0)};
+$('gec').onclick=()=>git(1);$('geri').onclick=()=>git(-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')git(1);if(e.key==='ArrowLeft')git(-1)});
+$('fyeni').onchange=$('fkay').onchange=()=>{i=pv=0;ciz()};
+$('det').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const v=lis()[i];
+ if(b.dataset.y){pv=+b.dataset.y;const s=$('det').scrollTop;ciz();$('det').scrollTop=s}
+ if(b.id==='cal'){if(hazir){yol('seekTo',0);cal()}else{oynat=true;son=null;ciz()}}
+ if(b.id==='sus')yol('pause');
+ if(b.id==='kaydet'){kay=kay.includes(v.id)?kay.filter(x=>x!==v.id):[...kay,v.id];koy('kay2',kay);ciz()}
+ if(b.id==='kop'){const p=v.povlar[pv];try{await navigator.clipboard.writeText(`Ekrana yaz: ${p.yazi}\nSahne: ${p.sahne}\n${v.cekim.map((x,n)=>n+1+') '+x).join('\n')}\nSes: ${v.sesLink||v.ses||''}\nÖrnek: ${TT}/@${v.hesap}/video/${v.id}`);b.textContent='Kopyalandı'}catch{b.textContent='Kopyalanamadı'}}};
+ciz();
+})();
+</script></body></html>
